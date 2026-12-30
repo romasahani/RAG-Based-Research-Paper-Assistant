@@ -25,3 +25,7 @@ Open http://127.0.0.1:8000
 - Check all numbers and citations against the PDF.p
 
 
+<img width="1416" height="788" alt="Screenshot 2026-12-30 at 12 41 48 PM" src="https://github.com/user-attachments/assets/c7763a79-6431-4dac-922a-249dedcb85f0" />
+
+
+
