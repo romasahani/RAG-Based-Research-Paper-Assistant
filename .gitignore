@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+database.json
+papers.json
+app2.py

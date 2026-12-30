@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Paper Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0fb;--sheet:#fff;--ink:#161a38;--soft:#5c6187;--line:#dcdff3;--blue:#4b3fe4;--pink:#c0267e;--on:#fff;--mark:#ffe66b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1126;--sheet:#1a1d3b;--ink:#eceefe;--soft:#a2a7d0;--line:#30345c;--blue:#8f86ff;--pink:#ff79c0;--on:#10122a;--mark:#665700}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+header{background:linear-gradient(120deg,#221c6e,#4b3fe4 55%,#c0267e);color:#fff;padding:56px 24px 110px}
+.hero{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:30px}
+h1{font-size:clamp(36px,6vw,62px);max-width:13ch}
+header p{font-size:18px;max-width:46ch;margin:16px 0 0}
+.stack{position:relative;width:190px;height:210px;flex:none;margin-right:30px}
+.stack i{position:absolute;inset:0;border-radius:8px;background:#fff;box-shadow:0 18px 40px #0005;transform:rotate(-10deg);opacity:.55}
+.stack i+i{transform:rotate(6deg);opacity:.75}
+.stack i+i+i{transform:rotate(-1deg);opacity:1;background:repeating-linear-gradient(#fff 0 17px,#c9cbe6 17px 22px) content-box,#fff;padding:30px 22px}
+.stack i+i+i::after{content:"";position:absolute;left:22px;top:81px;width:105px;height:15px;background:#ffe66b;mix-blend-mode:multiply}
+.layout{max-width:1100px;margin:-64px auto 40px;padding:0 18px;display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+aside,.ask,.result{background:var(--sheet);border-radius:18px;box-shadow:0 14px 40px #1c145026}
+aside{padding:24px}
+.ask{padding:28px}
+h2{font-size:25px}
+main{min-width:0}
+#papers{margin-top:14px}
+.paper{display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:2px solid var(--line);border-radius:12px;cursor:pointer;overflow-wrap:anywhere;font-weight:600;transition:border-color .15s,background .15s}
+.paper::before{content:"PDF";flex:none;font-size:10px;color:#fff;background:var(--pink);background:#c0267e;padding:14px 6px 6px;border-radius:3px 10px 3px 3px}
+.paper input{order:2;margin-left:auto;width:19px;height:19px;accent-color:var(--blue);flex:none}
+.paper:hover{border-color:var(--blue)}
+.paper:has(:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.upload{display:block;margin-top:18px;padding:28px 16px;border:2px dashed var(--blue);border-radius:14px;text-align:center;cursor:pointer;font-weight:600;color:var(--blue)}
+.upload:hover,.upload.over{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.upload small{display:block;color:var(--soft);font-weight:400}
+.upload input{position:absolute;opacity:0;width:1px}
+.upload:focus-within,textarea:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.note{color:var(--soft);font-size:13px;margin:8px 0 0}
+textarea{width:100%;min-height:120px;padding:16px;margin:14px 0 4px;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;resize:vertical}
+button{font:600 15px "Public Sans",system-ui,sans-serif;border-radius:30px;cursor:pointer}
+.go{display:block;width:100%;margin-top:18px;padding:15px;border:0;color:#fff;font-size:17px;background:linear-gradient(90deg,#4b3fe4,#c0267e)}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.chip,.copy{background:none;color:var(--blue);border:1px solid var(--line);padding:6px 14px;margin:6px 6px 0 0;font-size:13px}
+.chip:hover,.copy:hover{border-color:var(--blue)}
+.bar{height:6px;margin-top:14px;border-radius:6px;background:linear-gradient(90deg,#4b3fe4,#c0267e,#4b3fe4) 0/200%;animation:slide 1.2s linear infinite}
+@keyframes slide{to{background-position:200%}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}}
+.result{margin-top:22px;padding:clamp(20px,5vw,46px);font:18px/1.75 Newsreader,Georgia,serif;overflow-wrap:anywhere}
+.result h3{font-size:22px;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);color:var(--blue)}
+.result p{margin:0 0 10px}
+.result .item{padding-left:18px;text-indent:-14px}
+mark{background:var(--mark);color:inherit;padding:1px 4px;border-radius:3px}
+.copy{float:right;margin:0 0 8px 8px}
+details{margin-top:16px;border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+summary{cursor:pointer;font:600 15px "Public Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+@media (max-width:820px){.layout{grid-template-columns:1fr}.stack{display:none}}
+.second{margin-top:22px}
+select{width:100%;margin-top:14px;padding:13px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:12px}
+#papers .paper{cursor:default}
+#papers .paper:hover{border-color:var(--line)}
+</style>
+</head>
+<body>
+<header><div class="hero">
+  <div><h1>Research Paper Assistant</h1>
+  <p>Ask your papers a question or compare them side by side, with page numbers you can check.</p></div>
+  <div class="stack" aria-hidden="true"><i></i><i></i><i></i></div>
+</div></header>
+<div class="layout">
+  <aside>
+    <h2>Your papers</h2>
+    <div id="papers">Loading papers…</div>
+    <label class="upload" id="drop">Add a PDF<small>Drop it here or click to browse</small><input type="file" id="file" accept=".pdf,application/pdf"></label>
+    <p class="note" id="uploadNote" role="status"></p>
+  </aside>
+  <main>
+  <section class="ask">
+    <h2>Ask one paper</h2>
+    <select id="askPaper" aria-label="Paper to ask"></select>
+    <textarea id="askQ" aria-label="Your question" placeholder="What is the main objective of this research?"></textarea>
+    <button class="go" id="askGo">Ask</button>
+    <p class="note">Shortcut: Cmd+Enter</p>
+    <p class="note" id="askStatus" role="status"></p>
+    <div class="bar" id="askBar" hidden></div>
+  </section>
+  <div class="result" id="askResult" hidden></div>
+
+  <section class="ask second">
+    <h2>Compare papers</h2>
+    <p class="note">Tick 2 to 4 papers.</p>
+    <div id="choices"></div>
+    <textarea id="cmpQ" aria-label="Comparison question" placeholder="Compare the objectives, methods, findings and limitations."></textarea>
+    <button class="go" id="cmpGo">Compare</button>
+    <p class="note" id="cmpStatus" role="status"></p>
+    <div class="bar" id="cmpBar" hidden></div>
+  </section>
+  <div class="result" id="cmpResult" hidden></div>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const picked = () => [...document.querySelectorAll('#choices input:checked')].map(i => i.value);
+
+async function api(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail
+    : `Request failed (${res.status}). Check the server terminal.`);
+  return data;
+}
+
+async function loadPapers() {
+  try {
+    const list = await api('/papers'), keep = picked(), chosen = $('askPaper').value;
+    const none = 'No papers yet. Add a PDF.';
+    $('papers').innerHTML = list.map(p => `<div class="paper">${esc(p)}</div>`).join('') || none;
+    $('askPaper').innerHTML = '<option value="">Select a paper</option>'
+      + list.map(p => `<option>${esc(p)}</option>`).join('');
+    if (list.includes(chosen)) $('askPaper').value = chosen;
+    $('choices').innerHTML = list.map(p =>
+      `<label class="paper"><input type="checkbox" value="${esc(p)}" ${keep.includes(p) ? 'checked' : ''}>${esc(p)}</label>`
+    ).join('') || none;
+  } catch (e) { $('papers').textContent = e.message; }
+}
+
+// Turns the model's simple Markdown into safe HTML and highlights page citations
+const GREEK = {Delta: 'Δ', omega: 'ω', gamma: 'γ', zeta: 'ζ', approx: '≈', times: '×'};
+const plainMath = t => t.replace(/\$([^$\n]+)\$/g, (_, m) => m
+  .replace(/\\text\{([^}]*)\}/g, '$1')
+  .replace(/\\(Delta|omega|gamma|zeta|approx|times)/g, (_, w) => GREEK[w])
+  .replace(/[{}\\]/g, ''));
+
+function format(text) {
+  return esc(plainMath(text)).split('\n').map(line => {
+    line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\([^()]*\bpp?\. ?\d[^()]*\)/g, '<mark>$&</mark>');
+    if (/^=+$/.test(line.trim())) return '';
+    if (/^(#{1,4} |\d\. [^.]{3,60}$|INDIVIDUAL PAPER)/.test(line)) return `<h3>${line.replace(/^#+ /, '')}</h3>`;
+    if (/^\s*[-*] /.test(line)) return `<p class="item">• ${line.replace(/^\s*[-*] /, '')}</p>`;
+    return line ? `<p>${line}</p>` : '';
+  }).join('');
+}
+
+const sources = list => list?.length ? `<p class="note">Passages used: ${list.map(esc).join('; ')}</p>` : '';
+
+// kind is 'ask' or 'cmp'; each section keeps its own status and answer
+async function run(kind, url, body) {
+  const button = $(kind + 'Go'), status = $(kind + 'Status'), box = $(kind + 'Result');
+  button.disabled = true; box.hidden = true; $(kind + 'Bar').hidden = false;
+  const started = Date.now(), seconds = () => Math.round((Date.now() - started) / 1000);
+  status.textContent = 'Working on it…';
+  const timer = setInterval(() => status.textContent = `Working on it… ${seconds()}s`, 1000);
+  try {
+    const data = await api(url, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    const text = data.comparison || data.answer;
+    box.innerHTML = format(text) + (kind === 'ask' ? sources(data.sources)
+      : Object.entries(data.per_paper || {}).map(([name, a]) =>
+          `<details><summary>${esc(name)}</summary>${format(a.answer)}${sources(a.sources)}</details>`).join(''));
+    const copy = document.createElement('button');
+    copy.className = 'copy'; copy.textContent = 'Copy';
+    copy.onclick = () => navigator.clipboard.writeText(text).then(() => copy.textContent = 'Copied');
+    box.prepend(copy);
+    box.hidden = false;
+    box.scrollIntoView({block: 'start'});
+    status.textContent = `Done in ${seconds()}s. Check important numbers against the PDF.`;
+  } catch (e) { status.textContent = e.message; }
+  clearInterval(timer);
+  button.disabled = false; $(kind + 'Bar').hidden = true;
+}
+
+$('askGo').onclick = () => {
+  const paper = $('askPaper').value, question = $('askQ').value.trim();
+  if (!paper || !question) return $('askStatus').textContent = 'Select a paper and type a question.';
+  run('ask', '/ask', {paper, question});
+};
+
+$('cmpGo').onclick = () => {
+  const papers = picked();
+  if (papers.length < 2 || papers.length > 4) return $('cmpStatus').textContent = 'Tick 2 to 4 papers.';
+  run('cmp', '/compare', {papers, question: $('cmpQ').value.trim() || $('cmpQ').placeholder});
+};
+
+for (const kind of ['ask', 'cmp']) $(kind + 'Q').onkeydown = e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !$(kind + 'Go').disabled) $(kind + 'Go').click();
+};
+$('choices').onchange = () => {
+  const n = picked().length;
+  $('cmpGo').textContent = n ? `Compare ${n} selected` : 'Compare';
+};
+
+async function addPdf(file) {
+  if (!file) return;
+  const body = new FormData();
+  body.append('file', file);
+  $('file').disabled = true;
+  $('uploadNote').textContent = `Adding ${file.name}…`;
+  try {
+    await api('/upload', {method: 'POST', body});
+    $('uploadNote').textContent = `Added ${file.name}`;
+    await loadPapers();
+  } catch (e) { $('uploadNote').textContent = e.message; }
+  $('file').disabled = false;
+  $('file').value = '';
+}
+$('file').onchange = () => addPdf($('file').files[0]);
+for (const type of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(type, e => {
+  e.preventDefault();
+  $('drop').classList.toggle('over', type === 'dragover');
+  if (type === 'drop' && !$('file').disabled) addPdf(e.dataTransfer.files[0]);
+});
+
+loadPapers();
+</script>
+</body>
+</html>
